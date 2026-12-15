@@ -257,9 +257,8 @@ function renderDrive(now) {
   if (!d || d.off || d.liveMin == null) { el.innerHTML = ''; return; }
   var alert = !!d.change;
   var morning = d.which === 'morning';
-  var roads = morning ? 'M4 · A419 · A420' : 'A420 · A419 · M4';
   var sub = alert ? (d.change.reason + ' · via ' + d.change.via) :
-    ('via ' + roads + (d.delayMin > 1 ? ' · ' + d.delayMin + ' min slower than usual' : ' · normal traffic'));
+    ((d.via ? 'via ' + d.via : 'live traffic') + (d.delayMin > 1 ? ' · ' + d.delayMin + ' min slower than usual' : ' · normal traffic'));
   var note = [];
   if (d.frost != null) note.push('Frost ' + d.frost + '°: scrape the car (+5 min)');
   if (d.sentAt) note.push('new route sent to ' + person('commuter').name + '’s phone ' + d.sentAt);

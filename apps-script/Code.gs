@@ -43,7 +43,7 @@ function getBoardData(key) {
   section_(out, 'calendar', function () { return cached_('cal', 300, getCalendar_); });
   section_(out, 'bins', function () { return on('bins') ? getBins_(now) : null; });
   section_(out, 'weather', function () { return cached_('wx', 900, getWeather_); });
-  section_(out, 'drive', function () { return on('commute') && CONFIG.WORK ? getDriveForBoard_(now) : null; });
+  section_(out, 'drive', function () { return on('commute') && workAddr_() ? getDriveForBoard_(now) : null; });
   section_(out, 'f1', function () { return on('f1') ? cached_('f1', 21600, getF1_) : null; });
   section_(out, 'nba', function () { return on('nba') && CONFIG.NBA_TEAM ? cached_('nba', 300, getNba_) : null; });
   section_(out, 'bus', function () { return on('bus') ? cached_('bus', 60, getBus_) : null; });
@@ -196,7 +196,7 @@ function routes_(from, to, usualRoads) {
     .setMode(Maps.DirectionFinder.Mode.DRIVING)
     .setDepart(new Date(Date.now() + 60000))
     .setAlternatives(true)
-    .setRegion('uk')
+    .setRegion(CONFIG.REGION || 'au')
     .getDirections();
   return pickRoutes_(res.routes || [], usualRoads);
 }
@@ -280,7 +280,7 @@ function computeDrive_(which, now) {
   if (commuterIsOff_(now)) return { off: true };
   var morning = which === 'morning';
   var usualRoads = morning ? CONFIG.USUAL_ROADS : CONFIG.USUAL_ROADS.slice().reverse();
-  var pick = morning ? routes_(CONFIG.HOME, CONFIG.WORK, usualRoads) : routes_(CONFIG.WORK, CONFIG.HOME, usualRoads);
+  var pick = morning ? routes_(homeAddr_(), workAddr_(), usualRoads) : routes_(workAddr_(), homeAddr_(), usualRoads);
   var normalKey = 'USUAL_NORMAL_' + which;
   if (pick.usual) setProp_(normalKey, String(pick.usual.normalMin));
   var change = needsNewRoute_(pick, Number(prop_(normalKey)) || null);
@@ -299,11 +299,12 @@ function computeDrive_(which, now) {
     usual: pick.usual, alt: pick.alt,
     change: change ? { reason: change.reason, via: change.route.summary, mins: change.route.liveMin } : null,
     liveMin: use ? use.liveMin : null,
+    via: use ? use.summary : '',
     delayMin: pick.usual ? pick.usual.liveMin - pick.usual.normalMin : null,
     leaveBy: leaveBy !== null ? hhmm_(leaveBy) : null,
     frost: frost,
     sentAt: prop_('ALERT_SENT_' + today + '_' + which) || null,
-    link: change ? mapsLink_(morning ? CONFIG.WORK : CONFIG.HOME, change.route.via) : null
+    link: change ? mapsLink_(morning ? workAddr_() : homeAddr_(), change.route.via) : null
   };
 }
 
@@ -313,7 +314,7 @@ function computeDrive_(which, now) {
  * and never after the cut-off (dashcam takes over her phone's internet).
  */
 function commuteWatch() {
-  if (!CONFIG.WORK || (CONFIG.MODULES && CONFIG.MODULES.commute === false)) return;
+  if (!workAddr_() || (CONFIG.MODULES && CONFIG.MODULES.commute === false)) return;
   var now = new Date();
   var which = commuteNow_(now);
   if (!which) return;
@@ -628,8 +629,8 @@ function homeLatLng_() {
   var raw = prop_('HOME_LATLNG');
   if (raw) return JSON.parse(raw);
   var v;
-  if (CONFIG.HOME) {
-    var loc = Maps.newGeocoder().setRegion('uk').geocode(CONFIG.HOME).results[0].geometry.location;
+  if (homeAddr_()) {
+    var loc = Maps.newGeocoder().setRegion(CONFIG.REGION || 'au').geocode(homeAddr_()).results[0].geometry.location;
     v = { lat: loc.lat, lng: loc.lng };
   } else {
     v = { lat: CONFIG.PLACES[0].lat, lng: CONFIG.PLACES[0].lon };   // no HOME: use the first weather place
@@ -703,7 +704,7 @@ function setup() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (t.getHandlerFunction() === 'commuteWatch') ScriptApp.deleteTrigger(t);
   });
-  if (CONFIG.WORK && !(CONFIG.MODULES && CONFIG.MODULES.commute === false)) {
+  if (workAddr_() && !(CONFIG.MODULES && CONFIG.MODULES.commute === false)) {
     ScriptApp.newTrigger('commuteWatch').timeBased().everyMinutes(5).create();
   }
   if (!prop_('FUEL_RELAY_KEY')) setProp_('FUEL_RELAY_KEY', Utilities.getUuid().replace(/-/g, ''));
@@ -721,7 +722,7 @@ function testEverything() {
 /** Sends a sample alert so the commuter can check notifications reach their phone. */
 function testCommuteAlert() {
   var ok = sendNtfy_(prop_('NTFY_TOPIC'), 'Test: new route to work',
-    'This is a test from the family board. Tap to open directions.', mapsLink_(CONFIG.WORK, null));
+    'This is a test from the family board. Tap to open directions.', mapsLink_(workAddr_(), null));
   Logger.log(ok ? 'Sent' : 'Not sent: check NTFY_TOPIC and NTFY_TOKEN');
 }
 
@@ -734,6 +735,9 @@ function cached_(key, seconds, fn) {
   if (s.length < 95000) c.put(key, s, seconds);
   return v;
 }
+/** Home and work addresses: Script properties HOME_ADDRESS / WORK_ADDRESS first, so they can stay out of the code. */
+function homeAddr_() { return prop_('HOME_ADDRESS') || CONFIG.HOME || ''; }
+function workAddr_() { return prop_('WORK_ADDRESS') || CONFIG.WORK || ''; }
 function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k); }
 function setProp_(k, v) { PropertiesService.getScriptProperties().setProperty(k, v); }
 function fmt_(d, pattern) { return Utilities.formatDate(d, CONFIG.TIMEZONE, pattern); }

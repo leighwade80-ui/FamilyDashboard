@@ -46,18 +46,21 @@ var CONFIG = {
   // ---- NBA team (ESPN short code: mia = Miami Heat, lal = Lakers, bos = Celtics, gs = Warriors ...)
   NBA_TEAM: 'mia',
 
-  // ---- Commute (any address or postcode Google Maps understands).
-  HOME: '',                         // e.g. 'SW1A 1AA, UK'
-  WORK: '',                         // e.g. 'Example House, High Street, Oxford OX1 1AA, UK'
-  USUAL_ROADS: ['M40'],             // the usual route must mention all of these roads
+  // ---- Commute (any address Google Maps understands).
+  // Put your addresses in Script properties HOME_ADDRESS and WORK_ADDRESS so they stay
+  // out of this file (and out of a public repo). HOME / WORK here are only a fallback.
+  HOME: '',
+  WORK: '',
+  REGION: 'au',                     // country code that helps Google read the addresses
+  USUAL_ROADS: [],                  // roads your usual route uses, e.g. ['Peninsula Link', 'EastLink']; [] = just use the quickest route
   WORK_DAYS: [1, 2, 3, 4, 5],       // Mon=1 ... Sun=7
-  START_TIME: '08:00',
-  FINISH_TIME: '16:00',
+  START_TIME: '07:30',
+  FINISH_TIME: '15:30',
   BUFFER_MIN: 10,                   // aim to arrive this many minutes early
   FROST_TEMP: 3,                    // °C or lower between 6 and 8am = frost
   FROST_EXTRA_MIN: 5,               // extra time to scrape the car
-  MORNING_WATCH_FROM: '06:45',      // alerts stop 10 min before leave-by
-  AFTERNOON_WATCH_FROM: '15:20',
+  MORNING_WATCH_FROM: '05:45',      // alerts stop 10 min before leave-by
+  AFTERNOON_WATCH_FROM: '15:00',
   AFTERNOON_LAST_ALERT: '15:50',    // e.g. before a dashcam takes over their phone's data
   ALERT_DELAY_MIN: 10,              // usual route this much slower than normal...
   ALERT_SAVING_MIN: 7,              // ...and another route this much quicker = alert

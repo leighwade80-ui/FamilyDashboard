@@ -4,7 +4,7 @@ Each module turns itself on once its settings and keys are in place. Switch any 
 
 ## Commute and leave-by time
 
-**Config.gs:** `HOME`, `WORK`, `USUAL_ROADS`, `WORK_DAYS`, `START_TIME`, `FINISH_TIME`, `BUFFER_MIN`, frost settings.
+**Script properties:** `HOME_ADDRESS`, `WORK_ADDRESS` (kept out of the code). **Config.gs:** `REGION`, `USUAL_ROADS`, `WORK_DAYS`, `START_TIME`, `FINISH_TIME`, `BUFFER_MIN`, frost settings.
 
 - Shows live drive time during the morning and afternoon windows, using Google Maps traffic (built into Apps Script, no key).
 - Leave-by = start time − drive time − `BUFFER_MIN`, plus `FROST_EXTRA_MIN` when the first weather place is at or below `FROST_TEMP` between 6 and 8am.
