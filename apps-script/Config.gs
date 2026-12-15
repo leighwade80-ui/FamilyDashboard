@@ -37,7 +37,9 @@ var CONFIG = {
 
   // ---- Weather. The first place is also used for the frost check.
   PLACES: [
-    { name: 'MELBOURNE', lat: -37.8136, lon: 144.9631 }
+    { name: 'MELBOURNE', lat: -37.8136, lon: 144.9631 },
+    { name: 'YARRAWONGA', lat: -36.0193, lon: 146.0020 },
+    { name: 'BYRON BAY', lat: -28.6474, lon: 153.6020 }
   ],
 
   // ---- Commute (any address or postcode Google Maps understands).
