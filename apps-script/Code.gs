@@ -155,7 +155,7 @@ function getWeather_() {
       '&current=temperature_2m,weather_code,is_day' +
       '&hourly=temperature_2m' +
       '&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset' +
-      '&timezone=Europe%2FLondon&forecast_days=2';
+      '&timezone=' + encodeURIComponent(CONFIG.TIMEZONE) + '&forecast_days=2';
     var j = JSON.parse(UrlFetchApp.fetch(url).getContentText());
     return {
       place: p.name,
@@ -687,7 +687,7 @@ function fmt_(d, pattern) { return Utilities.formatDate(d, CONFIG.TIMEZONE, patt
 function parseDate_(s) { var p = s.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)); }
 function isoDay_(d) { var n = Number(Utilities.formatDate(d, CONFIG.TIMEZONE, 'u')); return n; }
 function startOfDay_(d) {
-  // The project time zone is Europe/London (appsscript.json), so this is local midnight.
+  // The project time zone is Australia/Melbourne (appsscript.json), so this is local midnight.
   var p = fmt_(d, 'yyyy-M-d').split('-');
   return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
 }

@@ -17,7 +17,7 @@ var PEOPLE = {
 };
 
 var CONFIG = {
-  TIMEZONE: 'Europe/London',
+  TIMEZONE: 'Australia/Melbourne',
 
   // Turn whole sections off with false. Missing keys also hide a section.
   MODULES: {
@@ -37,8 +37,7 @@ var CONFIG = {
 
   // ---- Weather. The first place is also used for the frost check.
   PLACES: [
-    { name: 'HOME TOWN', lat: 51.5072, lon: -0.1276 },
-    { name: 'WORK TOWN', lat: 51.7520, lon: -1.2577 }
+    { name: 'MELBOURNE', lat: -37.8136, lon: 144.9631 }
   ],
 
   // ---- Commute (any address or postcode Google Maps understands).

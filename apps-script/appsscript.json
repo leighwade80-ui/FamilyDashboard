@@ -1,5 +1,5 @@
 {
-  "timeZone": "Europe/London",
+  "timeZone": "Australia/Melbourne",
   "runtimeVersion": "V8",
   "exceptionLogging": "STACKDRIVER",
   "dependencies": {
