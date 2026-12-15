@@ -23,7 +23,8 @@ var CONFIG = {
   MODULES: {
     commute: true,   // drive time, leave-by, route-change alerts (needs HOME + WORK)
     bins: true,      // bin day reminders (needs BIN_DAY)
-    f1: true,        // Formula 1 countdown
+    f1: false,       // Formula 1 countdown
+    nba: true,       // next game, live score and last result for one NBA team (needs NBA_TEAM)
     bus: true,       // next bus (UK only, needs TransportAPI keys)
     fuel: true,      // cheapest fuel nearby (UK only, needs Fuel Finder keys + relay)
     notices: true,   // notes from Todoist or Google Tasks
@@ -41,6 +42,9 @@ var CONFIG = {
     { name: 'YARRAWONGA', lat: -36.0193, lon: 146.0020 },
     { name: 'BYRON BAY', lat: -28.6474, lon: 153.6020 }
   ],
+
+  // ---- NBA team (ESPN short code: mia = Miami Heat, lal = Lakers, bos = Celtics, gs = Warriors ...)
+  NBA_TEAM: 'mia',
 
   // ---- Commute (any address or postcode Google Maps understands).
   HOME: '',                         // e.g. 'SW1A 1AA, UK'

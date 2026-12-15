@@ -45,6 +45,7 @@ function getBoardData(key) {
   section_(out, 'weather', function () { return cached_('wx', 900, getWeather_); });
   section_(out, 'drive', function () { return on('commute') && CONFIG.WORK ? getDriveForBoard_(now) : null; });
   section_(out, 'f1', function () { return on('f1') ? cached_('f1', 21600, getF1_) : null; });
+  section_(out, 'nba', function () { return on('nba') && CONFIG.NBA_TEAM ? cached_('nba', 300, getNba_) : null; });
   section_(out, 'bus', function () { return on('bus') ? cached_('bus', 60, getBus_) : null; });
   section_(out, 'diesel', function () { return on('fuel') ? cached_('fuel', 1800, getDiesel_) : null; });
   section_(out, 'notices', function () { return on('notices') ? cached_('notices', 300, getNotices_) : []; });
@@ -390,6 +391,58 @@ function nextRace_(races, nowMs) {
     }
   }
   return null;
+}
+
+// ---------------------------------------------------------------- NBA
+// The free ESPN team schedule (no key). It lists the whole season with scores, so one
+// fetch gives the next game, a live score while it's on, and the last result.
+function getNba_() {
+  var team = String(CONFIG.NBA_TEAM).toLowerCase();
+  var url = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/' + encodeURIComponent(team) + '/schedule';
+  var j = JSON.parse(UrlFetchApp.fetch(url).getContentText());
+  var out = nbaGames_(j.events || [], j.team && j.team.abbreviation || team);
+  if (!out) return null;
+  out.team = (j.team && (j.team.displayName || j.team.shortDisplayName)) || team.toUpperCase();
+  return out;
+}
+
+/** Pure: { next, last } for one team from an ESPN schedule events list (sorted by date). */
+function nbaGames_(events, abbr) {
+  abbr = String(abbr).toUpperCase();
+  function score(x) {
+    if (x == null) return null;
+    if (typeof x === 'object') x = x.displayValue != null ? x.displayValue : x.value;
+    var n = Number(x); return isNaN(n) ? null : Math.round(n);
+  }
+  function game(e) {
+    var c = e.competitions && e.competitions[0];
+    if (!c || !c.competitors) return null;
+    var us = null, them = null;
+    c.competitors.forEach(function (t) {
+      if (t.team && String(t.team.abbreviation).toUpperCase() === abbr) us = t; else them = t;
+    });
+    if (!us || !them) return null;
+    var st = (c.status && c.status.type) || {};
+    return {
+      tip: Date.parse(e.date),
+      home: us.homeAway === 'home',
+      opp: them.team.shortDisplayName || them.team.displayName || them.team.abbreviation,
+      oppAbbr: them.team.abbreviation,
+      state: st.state || 'pre',            // pre | in | post
+      detail: st.shortDetail || '',
+      us: score(us.score), them: score(them.score),
+      won: us.winner === true
+    };
+  }
+  var next = null, last = null;
+  for (var i = 0; i < events.length; i++) {
+    var g = game(events[i]);
+    if (!g) continue;
+    if (g.state === 'post') last = g;
+    else if (!next) next = g;
+  }
+  if (last && last.us != null && last.them != null && last.won !== true) last.won = last.us > last.them;
+  return next || last ? { next: next, last: last } : null;
 }
 
 // ---------------------------------------------------------------- bus

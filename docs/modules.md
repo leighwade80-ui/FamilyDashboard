@@ -73,3 +73,7 @@ The board says "bins out tonight" from 5pm the evening before, and shows them on
 ## F1 countdown
 
 No setup. Uses the free Jolpica F1 API. Turn it off with `MODULES.f1: false`.
+
+## NBA team
+
+Shows the next game for one team (opponent, home or away, tip-off in your time zone and a countdown), the live score while a game is on, and the last result. Set `NBA_TEAM` in `Config.gs` to the team's ESPN short code (`mia` for the Miami Heat, `lal` Lakers, `bos` Celtics, `gs` Warriors). Uses ESPN's free public schedule, no key needed. Turn it off with `MODULES.nba: false`.

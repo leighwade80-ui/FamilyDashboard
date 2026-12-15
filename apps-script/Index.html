@@ -61,6 +61,7 @@
 
     <section class="col-r">
       <div id="f1"></div>
+      <div id="nba"></div>
       <div id="weekPanel" class="parch" style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 18px 28px 18px 40px; border-radius: 16px; min-height: 0">
         <div class="row" style="justify-content: space-between; align-items: baseline">
           <h2 class="cz" style="margin: 0; font-size: 24px; font-weight: 700">The Week Ahead</h2>
@@ -115,6 +116,7 @@ var HFVIEW = { car: '80 91 858 858' };
 
 var ICONS = {
   cat: 'M5 20v-8L4 5l4.5 3h7L20 5l-1 7v8zM9.5 13v.5M14.5 13v.5M10.5 16.5h3',
+  ball: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3v18M5.6 5.6c3.2 3.4 3.2 9.4 0 12.8M18.4 5.6c-3.2 3.4-3.2 9.4 0 12.8',
   car: 'M2 15h3l3-4h5l1 2h6l2 2M5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 15h6M20 11v4',
   candle: 'M12 3c1.5 2 1.5 3 0 4.5C10.5 6 10.5 5 12 3zM9 10h6v11H9z',
   bin: 'M5 7h14M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6',
@@ -218,6 +220,7 @@ function render() {
   $('diesel').style.display = show.fuel === false ? 'none' : 'flex';
   $('bus').style.flex = show.fuel === false ? '1' : '';
   $('f1').style.display = show.f1 === false ? 'none' : '';
+  $('nba').style.display = show.nba === false ? 'none' : '';
 
   // Weather
   var wx = DATA.weather || [], compact = wx.length > 2;
@@ -242,6 +245,7 @@ function render() {
   renderBins(now, mins);
   renderToday(now, mins);
   renderF1(now);
+  renderNba(now);
   renderWeek(now);
   renderBus(now);
   renderDiesel();
@@ -313,6 +317,47 @@ function renderToday(now, mins) {
   if (tea && mins < 21 * 60) rows.push(evRow(tea, 'Tonight\'s dinner', 'Tea', '#8A6A3A', '#EFE4C6', 'dinner'));
   if (!rows.length) rows.push('<div class="muted" style="font-size: 19px; font-style: italic; padding: 6px 2px">Nothing else planned today</div>');
   $('today').innerHTML = rows.slice(0, 4).join('');
+}
+
+function renderNba(now) {
+  var n = DATA.nba, el = $('nba');
+  if (!el) return;
+  if (!n || (!n.next && !n.last)) { el.innerHTML = ''; return; }
+  var g = n.next, title, line, big, small;
+  function vs(x) { return (x.home ? 'vs ' : '@ ') + x.opp; }
+  function result(x) {
+    return (x.won ? 'W ' : 'L ') + x.us + '–' + x.them + ' ' + (x.home ? 'v ' : '@ ') + x.oppAbbr;
+  }
+  var lastTxt = n.last && n.last.us != null ? 'Last: ' + result(n.last) : '';
+  if (g && g.state === 'in') {
+    title = n.team.toUpperCase() + ' ' + vs(g).toUpperCase();
+    line = g.detail;
+    big = (g.us != null ? g.us + '–' + g.them : 'Live');
+    small = 'live';
+  } else if (g) {
+    title = n.team.toUpperCase() + ' ' + vs(g).toUpperCase();
+    line = 'Tip-off ' + short(g.tip) + (lastTxt ? ' · ' + lastTxt : '');
+    var ms = g.tip - now;
+    if (ms <= 0) big = 'Soon';
+    else {
+      var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 3600e3), m = Math.floor(ms % 3600e3 / 60e3);
+      big = d > 0 ? d + 'd ' + h + 'h' : h + 'h ' + m + 'm';
+    }
+    small = 'to tip-off';
+  } else {
+    title = n.team.toUpperCase();
+    line = 'No games scheduled';
+    big = (n.last.won ? 'W' : 'L') + ' ' + n.last.us + '–' + n.last.them;
+    small = 'last game';
+  }
+  el.innerHTML = '<div class="box row" style="gap: 14px; padding: 10px 18px; border-radius: 14px">' +
+    '<span class="badge" style="width: 38px; height: 38px; background: #F6D9CF">' + svg('ball', '#98002E', 24, 1.8) + '</span>' +
+    '<div class="grow" style="display: flex; flex-direction: column; min-width: 0">' +
+      '<span class="cz" style="font-size: 15px; letter-spacing: .12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">' + esc(title) + '</span>' +
+      '<span class="muted" style="font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">' + esc(line) + '</span></div>' +
+    '<div style="display: flex; flex-direction: column; align-items: flex-end; flex: none">' +
+      '<span class="cz" style="font-size: 24px; line-height: 1">' + esc(big) + '</span>' +
+      '<span class="muted" style="font-size: 13px">' + small + '</span></div></div>';
 }
 
 function renderF1(now) {
