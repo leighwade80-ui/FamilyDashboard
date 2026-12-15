@@ -207,7 +207,7 @@ function pickRoutes_(routes, usualRoads) {
     var leg = r.legs[0];
     var text = (r.summary || '') + ' ' + leg.steps.map(function (s) { return s.html_instructions || ''; }).join(' ');
     var usual = usualRoads.every(function (road) {
-      return new RegExp('\\b' + road + '\\b').test(text);
+      return new RegExp('\\b' + road.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(text);
     });
     var mid = leg.steps[Math.floor(leg.steps.length / 2)].end_location;
     return {

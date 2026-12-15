@@ -52,7 +52,7 @@ var CONFIG = {
   HOME: '',
   WORK: '',
   REGION: 'au',                     // country code that helps Google read the addresses
-  USUAL_ROADS: [],                  // roads your usual route uses, e.g. ['Peninsula Link', 'EastLink']; [] = just use the quickest route
+  USUAL_ROADS: ['Nepean Hwy', 'EastLink', 'Princes Hwy', 'Springvale Rd'],  // as Google Maps writes them; [] = just use the quickest route
   WORK_DAYS: [1, 2, 3, 4, 5],       // Mon=1 ... Sun=7
   START_TIME: '07:30',
   FINISH_TIME: '15:30',
