@@ -56,7 +56,7 @@ var CONFIG = {
   WORK_DAYS: [1, 2, 3, 4, 5],       // Mon=1 ... Sun=7
   START_TIME: '07:30',
   FINISH_TIME: '15:30',
-  BUFFER_MIN: 10,                   // aim to arrive this many minutes early
+  BUFFER_MIN: 5,                    // aim to arrive this many minutes early
   FROST_TEMP: 3,                    // °C or lower between 6 and 8am = frost
   FROST_EXTRA_MIN: 5,               // extra time to scrape the car
   MORNING_WATCH_FROM: '05:45',      // alerts stop 10 min before leave-by
