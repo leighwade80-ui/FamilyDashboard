@@ -11,9 +11,9 @@
 // "family" = a shared calendar for everyone. Icons: cat, car, candle (house),
 // sun, moon, bus, fuel, bin, frost, dinner. Colours are any CSS colour.
 var PEOPLE = {
-  owner:    { name: 'Sam',      color: '#2E7D4F', tint: '#DCEBDF', icon: 'car' },
-  commuter: { name: 'Alex',     color: '#B03A6F', tint: '#F3DDE7', icon: 'cat' },
-  family:   { name: 'Everyone', color: '#7A5C12', tint: '#EFE4C6', icon: 'candle' }
+  owner:    { name: 'Leigh',    color: '#2E7D4F', tint: '#DCEBDF', icon: 'car' },
+  commuter: { name: 'Leigh',    color: '#B03A6F', tint: '#F3DDE7', icon: 'cat' },
+  family:   { name: 'Wade House', color: '#7A5C12', tint: '#EFE4C6', icon: 'candle' }
 };
 
 var CONFIG = {
@@ -25,8 +25,8 @@ var CONFIG = {
     bins: true,      // bin day reminders (needs BIN_DAY)
     f1: false,       // Formula 1 countdown
     nba: true,       // next game, live score and last result for one NBA team (needs NBA_TEAM)
-    bus: true,       // next bus (UK only, needs TransportAPI keys)
-    fuel: true,      // cheapest fuel nearby (UK only, needs Fuel Finder keys + relay)
+    bus: false,      // next bus (UK only, needs TransportAPI keys)
+    fuel: false,     // cheapest fuel nearby (UK only, needs Fuel Finder keys + relay)
     notices: true,   // notes from Todoist or Google Tasks
     dinners: true    // weekly dinners from Todoist
   },
@@ -34,7 +34,7 @@ var CONFIG = {
   // ---- Calendars. The owner's default calendar is always included.
   COMMUTER_CALENDAR: '',   // their email once they've shared their calendar with you
                            // (also gets the email backup of route alerts)
-  FAMILY_CALENDAR: '',     // name or ID of a shared family calendar (optional)
+  FAMILY_CALENDAR: 'Wade House',// name or ID of a shared family calendar (optional)
 
   // ---- Weather. The first place is also used for the frost check.
   PLACES: [
@@ -66,11 +66,11 @@ var CONFIG = {
   ALERT_SAVING_MIN: 7,              // ...and another route this much quicker = alert
   DAY_OFF_WORDS: ['holiday', 'day off', 'annual leave', 'off work', 'leave'],
 
-  // ---- Bins. Example: rubbish and recycling alternate on Fridays, food waste every week.
+  // ---- Bins. Rubbish every Friday; recycling and greens take turns.
   BIN_DAY: 5,                                 // collection weekday (Mon=1 ... Sun=7), 0 = off
-  BIN_CYCLE: ['Rubbish', 'Recycling'],        // bins that take turns, in order
-  BIN_CYCLE_START: '2026-11-13',              // a collection day when the FIRST one went out
-  BIN_EVERY_WEEK: 'food waste',               // collected every week ('' if none)
+  BIN_CYCLE: ['Recycling', 'Greens'],         // bins that take turns, in order
+  BIN_CYCLE_START: '2026-12-18',              // a collection day when the FIRST one went out
+  BIN_EVERY_WEEK: 'rubbish',                  // collected every week ('' if none)
   BIN_MOVES: {},                              // one-off changes: { '2026-12-25': '2026-12-27' }
 
   // ---- Next bus (UK, TransportAPI). Find your stop's ATCO code on bustimes.org.
